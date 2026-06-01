@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>도예 스튜디오 — 흙의 시간</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@300;400;500&display=swap');
+
+  :root {
+    --clay-1: #c4855a;
+    --clay-2: #8b5e3c;
+    --clay-3: #6b4423;
+    --cream: #f5efe6;
+    --warm-white: #faf7f2;
+    --smoke: #e8ddd0;
+    --kiln-orange: #ff6b1a;
+    --kiln-red: #cc2200;
+    --gold: #c9a84c;
+    --dark: #2a1f14;
+    --text: #3d2b1a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--warm-white);
+    color: var(--text);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .screen.active { display: flex; }
+
+  /* ===== SCREEN 1: INTRO ===== */
+  #screen-intro {
+    background: radial-gradient(ellipse at 30% 70%, #8b5e3c44 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 20%, #c4855a22 0%, transparent 50%),
+                linear-gradient(160deg, #2a1f14 0%, #4a3020 40%, #6b4423 100%);
+  }
+
+  .intro-title {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: clamp(48px, 8vw, 96px);
+    font-weight: 800;
+    color: var(--cream);
+    letter-spacing: -2px;
+    line-height: 1;
+    text-align: center;
+    animation: fadeUp 1.2s ease both;
+  }
+
+  .intro-sub {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: clamp(14px, 2vw, 20px);
+    color: #c4855a;
+    margin-top: 12px;
+    letter-spacing: 4px;
+    animation: fadeUp 1.2s 0.3s ease both;
+  }
+
+  .intro-btn {
+    margin-top: 56px;
+    padding: 18px 56px;
+    background: transparent;
+    border: 2px solid #c4855a;
+    color: #c4855a;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 16px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.4s;
+    animation: fadeUp 1.2s 0.6s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+  .intro-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #c4855a;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+    z-index: 0;
+  }
+  .intro-btn:hover::before { transform: scaleX(1); }
+  .intro-btn:hover { color: var(--dark); }
+  .intro-btn span { position: relative; z-index: 1; }
+
+  /* floating dust particles */
+  .dust {
+    position: absolute;
+    border-radius: 50%;
+    background: #c4855a33;
+    animation: float linear infinite;
+    pointer-events: none;
+  }
+
+  /* ===== SCREEN 2: CLAY SELECTION ===== */
+  #screen-clay {
+    background: var(--warm-white);
+  }
+
+  .section-title {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: clamp(28px, 4vw, 48px);
+    color: var(--dark);
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .section-sub {
+    font-size: 14px;
+    color: #a08070;
+    text-align: center;
+    letter-spacing: 1px;
+    margin-bottom: 48px;
+  }
+
+  .clay-grid {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 900px;
+  }
+
+  .clay-card {
+    width: 200px;
+    padding: 28px 20px;
+    border: 2px solid transparent;
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    position: relative;
+    overflow: hidden;
+  }
+  .clay-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 4px;
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .clay-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.12); }
+  .clay-card:hover::after { transform: scaleX(1); }
+  .clay-card.selected { border-color: var(--clay-1); }
+  .clay-card.selected::after { transform: scaleX(1); }
+
+  .clay-card[data-clay="백자"]::after { background: #e8ddd0; }
+  .clay-card[data-clay="청자"]::after { background: #7aaa8a; }
+  .clay-card[data-clay="옹기"]::after { background: #8b5e3c; }
+  .clay-card[data-clay="홍토"]::after { background: #c4552a; }
+
+  .clay-swatch {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    margin: 0 auto 16px;
+    position: relative;
+  }
+  .clay-swatch::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    opacity: 0.3;
+    background: radial-gradient(circle at 35% 35%, white, transparent);
+  }
+
+  .clay-name {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .clay-desc {
+    font-size: 12px;
+    color: #a08070;
+    line-height: 1.6;
+  }
+
+  .next-btn {
+    margin-top: 40px;
+    padding: 16px 48px;
+    background: var(--clay-2);
+    color: var(--cream);
+    border: none;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: none;
+  }
+  .next-btn:hover { background: var(--clay-3); transform: translateY(-2px); }
+  .next-btn.visible { display: block; }
+
+  /* ===== SCREEN 3: WHEEL ===== */
+  #screen-wheel {
+    background: radial-gradient(ellipse at 50% 80%, #c4855a18 0%, transparent 60%),
+                linear-gradient(180deg, #1a1208 0%, #2d1f0f 100%);
+    position: relative;
+  }
+
+  .wheel-ui {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .wheel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 700px;
+    padding: 20px 24px 0;
+    flex-shrink: 0;
+  }
+
+  .wheel-title {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 22px;
+    color: var(--cream);
+    opacity: 0.9;
+  }
+
+  .wheel-hint {
+    font-size: 12px;
+    color: #c4855a;
+    letter-spacing: 1px;
+  }
+
+  .wheel-container {
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* The rotating wheel base */
+  .wheel-base {
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #3d2b1a 30%, #2a1f0f 70%, #1a1208 100%);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6), inset 0 2px 8px rgba(255,255,255,0.05);
+    position: relative;
+    transition: transform 0.05s linear;
+    cursor: none;
+  }
+
+  .wheel-base::before {
+    content: '';
+    position: absolute;
+    inset: 16px;
+    border-radius: 50%;
+    border: 1px solid rgba(196,133,90,0.2);
+  }
+  .wheel-base::after {
+    content: '';
+    position: absolute;
+    inset: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(196,133,90,0.1);
+  }
+
+  #pottery-canvas {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    cursor: none;
+    border-radius: 4px;
+  }
+
+  .wheel-glow {
+    position: absolute;
+    inset: -20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(196,133,90,0.15) 0%, transparent 70%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .wheel-spinning .wheel-glow { opacity: 1; }
+
+  .spin-indicator {
+    position: absolute;
+    bottom: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    color: #c4855a88;
+    letter-spacing: 2px;
+    white-space: nowrap;
+    transition: opacity 0.3s;
+  }
+
+  .tools-panel {
+    display: flex;
+    gap: 12px;
+    flex-shrink: 0;
+    padding: 8px 0;
+  }
+
+  .tool-btn {
+    padding: 8px 20px;
+    background: rgba(196,133,90,0.15);
+    border: 1px solid rgba(196,133,90,0.3);
+    color: #c4855a;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 2px;
+  }
+  .tool-btn:hover, .tool-btn.active {
+    background: rgba(196,133,90,0.3);
+    border-color: #c4855a;
+  }
+
+  .wheel-next {
+    padding: 14px 44px;
+    background: transparent;
+    border: 1.5px solid #c4855a;
+    color: #c4855a;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.3s;
+    flex-shrink: 0;
+    margin-bottom: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .wheel-next::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #c4855a;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+    z-index: 0;
+  }
+  .wheel-next:hover::before { transform: scaleX(1); }
+  .wheel-next:hover { color: #2a1f14; }
+  .wheel-next span { position: relative; z-index: 1; }
+
+  /* ===== SCREEN 4: DESIGN ===== */
+  #screen-design {
+    background: var(--warm-white);
+    flex-direction: row;
+  }
+
+  .design-left {
+    width: 260px;
+    height: 100vh;
+    background: #f0e8de;
+    border-right: 1px solid #ddd0c0;
+    padding: 32px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .design-left h3 {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 18px;
+    color: var(--dark);
+    border-bottom: 1px solid #ddd0c0;
+    padding-bottom: 10px;
+  }
+
+  .palette-section { }
+  .palette-title { font-size: 11px; color: #a08070; letter-spacing: 2px; margin-bottom: 10px; }
+  .color-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .color-dot {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .color-dot:hover { transform: scale(1.2); }
+  .color-dot.selected { border-color: var(--dark); }
+
+  .brush-section { }
+  .brush-sizes { display: flex; gap: 8px; align-items: center; }
+  .brush-btn {
+    background: white;
+    border: 1.5px solid #ddd0c0;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brush-btn.active { border-color: var(--clay-1); background: var(--clay-1); }
+  .brush-btn:hover { border-color: var(--clay-1); }
+
+  .pattern-section { }
+  .pattern-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pattern-btn {
+    width: 48px; height: 48px;
+    background: white;
+    border: 1.5px solid #ddd0c0;
+    cursor: pointer;
+    font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    border-radius: 4px;
+  }
+  .pattern-btn:hover { border-color: var(--clay-1); transform: scale(1.08); }
+
+  .design-clear-btn {
+    padding: 10px;
+    background: white;
+    border: 1.5px solid #ddd0c0;
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 2px;
+  }
+  .design-clear-btn:hover { border-color: var(--clay-1); }
+
+  .design-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    position: relative;
+  }
+
+  #design-canvas {
+    cursor: crosshair;
+    border-radius: 4px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.15);
+  }
+
+  .design-next {
+    padding: 14px 48px;
+    background: var(--clay-2);
+    color: var(--cream);
+    border: none;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .design-next:hover { background: var(--clay-3); transform: translateY(-2px); }
+
+  /* ===== SCREEN 5: KILN ===== */
+  #screen-kiln {
+    background: #0a0604;
+    overflow: hidden;
+  }
+
+  #kiln-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .kiln-overlay {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    pointer-events: none;
+  }
+
+  .kiln-title {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: clamp(28px, 5vw, 56px);
+    color: var(--cream);
+    text-align: center;
+    text-shadow: 0 0 40px rgba(255,107,26,0.8);
+    animation: fadeUp 1s ease both;
+    opacity: 0;
+  }
+
+  .kiln-temp {
+    font-size: 13px;
+    color: #ff9944;
+    letter-spacing: 4px;
+    margin-top: 12px;
+    animation: fadeUp 1s 0.4s ease both;
+    opacity: 0;
+  }
+
+  .kiln-progress-bar {
+    width: 300px;
+    height: 3px;
+    background: rgba(255,255,255,0.1);
+    margin-top: 32px;
+    animation: fadeUp 1s 0.8s ease both;
+    opacity: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .kiln-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff6b1a, #ffaa44);
+    width: 0%;
+    transition: width 0.3s;
+    box-shadow: 0 0 8px #ff6b1a;
+  }
+
+  .kiln-finish-btn {
+    margin-top: 48px;
+    padding: 16px 52px;
+    background: transparent;
+    border: 2px solid #ff6b1a;
+    color: #ff6b1a;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.3s;
+    pointer-events: all;
+    display: none;
+    animation: fadeUp 0.8s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+  .kiln-finish-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #ff6b1a;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+    z-index: 0;
+  }
+  .kiln-finish-btn:hover::before { transform: scaleX(1); }
+  .kiln-finish-btn:hover { color: #0a0604; }
+  .kiln-finish-btn span { position: relative; z-index: 1; }
+
+  /* ===== SCREEN 6: COMPLETE ===== */
+  #screen-complete {
+    background: radial-gradient(ellipse at 50% 60%, #c4855a22 0%, transparent 60%),
+                linear-gradient(160deg, #f5efe6 0%, #e8ddd0 100%);
+  }
+
+  .complete-title {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: clamp(36px, 6vw, 72px);
+    color: var(--dark);
+    text-align: center;
+    animation: fadeUp 1s ease both;
+  }
+  .complete-sub {
+    font-size: 15px;
+    color: #a08070;
+    letter-spacing: 2px;
+    margin-top: 8px;
+    animation: fadeUp 1s 0.3s ease both;
+    opacity: 0;
+  }
+
+  #complete-canvas {
+    margin-top: 32px;
+    border-radius: 8px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    animation: fadeUp 1s 0.6s ease both;
+    opacity: 0;
+  }
+
+  .complete-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 32px;
+    animation: fadeUp 1s 0.9s ease both;
+    opacity: 0;
+  }
+
+  .action-btn {
+    padding: 14px 36px;
+    border: 1.5px solid var(--clay-2);
+    background: transparent;
+    color: var(--clay-2);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .action-btn:hover { background: var(--clay-2); color: white; }
+  .action-btn.primary { background: var(--clay-2); color: white; }
+  .action-btn.primary:hover { background: var(--clay-3); }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes float {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.6; }
+    100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+
+  /* scrollbar */
+  .design-left::-webkit-scrollbar { width: 4px; }
+  .design-left::-webkit-scrollbar-track { background: transparent; }
+  .design-left::-webkit-scrollbar-thumb { background: #c4855a66; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ===== SCREEN 1: INTRO ===== -->
+<div id="screen-intro" class="screen active">
+  <div class="intro-title">흙의 시간</div>
+  <div class="intro-sub">도예 스튜디오</div>
+  <button class="intro-btn" onclick="goTo('screen-clay')"><span>시작하기</span></button>
+</div>
+
+<!-- ===== SCREEN 2: CLAY SELECTION ===== -->
+<div id="screen-clay" class="screen">
+  <h2 class="section-title">흙을 선택하세요</h2>
+  <p class="section-sub">각 흙마다 고유한 색과 질감이 있습니다</p>
+  <div class="clay-grid">
+    <div class="clay-card" data-clay="백자" onclick="selectClay(this, '#e8ddd0', '#f5f0ea')">
+      <div class="clay-swatch" style="background: radial-gradient(circle at 35% 35%, #f5f0ea, #e8ddd0 50%, #d4c8b8);"></div>
+      <div class="clay-name">백자토</div>
+      <div class="clay-desc">순백의 고급 도자기<br>부드럽고 섬세한 표면</div>
+    </div>
+    <div class="clay-card" data-clay="청자" onclick="selectClay(this, '#7aaa8a', '#a8c8b0')">
+      <div class="clay-swatch" style="background: radial-gradient(circle at 35% 35%, #b8d4bc, #7aaa8a 50%, #5a8a6a);"></div>
+      <div class="clay-name">청자토</div>
+      <div class="clay-desc">은은한 비색의 아름다움<br>한국 전통 청자의 흙</div>
+    </div>
+    <div class="clay-card" data-clay="옹기" onclick="selectClay(this, '#8b5e3c', '#a87050')">
+      <div class="clay-swatch" style="background: radial-gradient(circle at 35% 35%, #c48860, #8b5e3c 50%, #6b4020);"></div>
+      <div class="clay-name">옹기토</div>
+      <div class="clay-desc">숨 쉬는 거친 질감<br>투박하고 자연스러운 멋</div>
+    </div>
+    <div class="clay-card" data-clay="홍토" onclick="selectClay(this, '#c4552a', '#e07050')">
+      <div class="clay-swatch" style="background: radial-gradient(circle at 35% 35%, #e07050, #c4552a 50%, #a03a18);"></div>
+      <div class="clay-name">홍토</div>
+      <div class="clay-desc">붉은 대지의 흙<br>강렬하고 생동감 있는 색</div>
+    </div>
+  </div>
+  <button class="next-btn" id="clay-next" onclick="goToWheel()">물레로 가기 →</button>
+</div>
+
+<!-- ===== SCREEN 3: WHEEL ===== -->
+<div id="screen-wheel" class="screen">
+  <div class="wheel-ui">
+    <div class="wheel-header">
+      <div class="wheel-title">물레 성형</div>
+      <div class="wheel-hint" id="wheel-hint">드래그하여 모양을 빚어보세요</div>
+    </div>
+
+    <div class="wheel-container" id="wheel-container">
+      <div class="wheel-base" id="wheel-base">
+        <div class="wheel-glow"></div>
+      </div>
+      <canvas id="pottery-canvas" width="340" height="320"></canvas>
+      <div class="spin-indicator" id="spin-indicator">● 물레가 돌고 있습니다</div>
+    </div>
+
+    <div class="tools-panel">
+      <button class="tool-btn active" id="tool-shape" onclick="setTool('shape')">✋ 성형</button>
+      <button class="tool-btn" id="tool-smooth" onclick="setTool('smooth')">〰 다듬기</button>
+      <button class="tool-btn" id="tool-cut" onclick="setTool('cut')">✂ 깎기</button>
+      <button class="tool-btn" onclick="resetPottery()">↺ 초기화</button>
+    </div>
+
+    <button class="wheel-next" onclick="goToDesign()"><span>디자인하러 가기 →</span></button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 4: DESIGN ===== -->
+<div id="screen-design" class="screen">
+  <div class="design-left">
+    <h3>디자인 도구</h3>
+
+    <div class="palette-section">
+      <div class="palette-title">유약 색상</div>
+      <div class="color-row" id="color-palette"></div>
+    </div>
+
+    <div class="brush-section">
+      <div class="palette-title">붓 크기</div>
+      <div class="brush-sizes" id="brush-sizes">
+        <button class="brush-btn active" data-size="3" onclick="setBrush(3, this)" style="width:28px;height:28px;">
+          <div style="width:6px;height:6px;border-radius:50%;background:#8b5e3c;"></div>
+        </button>
+        <button class="brush-btn" data-size="8" onclick="setBrush(8, this)" style="width:36px;height:36px;">
+          <div style="width:14px;height:14px;border-radius:50%;background:#8b5e3c;"></div>
+        </button>
+        <button class="brush-btn" data-size="16" onclick="setBrush(16, this)" style="width:44px;height:44px;">
+          <div style="width:24px;height:24px;border-radius:50%;background:#8b5e3c;"></div>
+        </button>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <div class="palette-title">문양 스탬프</div>
+      <div class="pattern-grid" id="pattern-grid">
+        <button class="pattern-btn" onclick="stampPattern('flower')" title="꽃">🌸</button>
+        <button class="pattern-btn" onclick="stampPattern('leaf')" title="잎">🍃</button>
+        <button class="pattern-btn" onclick="stampPattern('wave')" title="파도">〰</button>
+        <button class="pattern-btn" onclick="stampPattern('circle')" title="원">◎</button>
+        <button class="pattern-btn" onclick="stampPattern('diamond')" title="마름모">◇</button>
+        <button class="pattern-btn" onclick="stampPattern('cloud')" title="구름">☁</button>
+      </div>
+    </div>
+
+    <button class="design-clear-btn" onclick="clearDesign()">🗑 디자인 초기화</button>
+  </div>
+
+  <div class="design-right">
+    <canvas id="design-canvas" width="420" height="480"></canvas>
+    <button class="design-next" onclick="goToKiln()">가마에 굽기 →</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 5: KILN ===== -->
+<div id="screen-kiln" class="screen">
+  <canvas id="kiln-canvas"></canvas>
+  <div class="kiln-overlay">
+    <div class="kiln-title" id="kiln-title">가마에 넣는 중...</div>
+    <div class="kiln-temp" id="kiln-temp">온도 상승 중 · 0°C</div>
+    <div class="kiln-progress-bar">
+      <div class="kiln-progress-fill" id="kiln-progress"></div>
+    </div>
+    <button class="kiln-finish-btn" id="kiln-finish-btn" onclick="goToComplete()">
+      <span>완성품 보기 →</span>
+    </button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 6: COMPLETE ===== -->
+<div id="screen-complete" class="screen">
+  <div class="complete-title">🏺 완성!</div>
+  <div class="complete-sub">나만의 도자기가 완성되었습니다</div>
+  <canvas id="complete-canvas" width="320" height="360"></canvas>
+  <div class="complete-actions">
+    <button class="action-btn" onclick="restartGame()">다시 만들기</button>
+    <button class="action-btn primary" onclick="saveWork()">저장하기</button>
+  </div>
+</div>
+
+<script>
+// ===== GLOBAL STATE =====
+let selectedClay = { name: '백자토', baseColor: '#e8ddd0', lightColor: '#f5f0ea' };
+let currentTool = 'shape';
+let designColor = '#8b5e3c';
+let brushSize = 3;
+let wheelRotation = 0;
+let wheelSpeed = 0;
+let wheelAnimId = null;
+let potteryProfile = []; // [{x, y}] - half-profile points (right side)
+let isDrawingOnWheel = false;
+let kilnAnimId = null;
+
+// pottery canvas state
+let pCanvas, pCtx;
+let dCanvas, dCtx;
+
+// ===== NAVIGATION =====
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ===== SCREEN 1: INTRO PARTICLES =====
+(function createDust() {
+  const intro = document.getElementById('screen-intro');
+  for (let i = 0; i < 18; i++) {
+    const d = document.createElement('div');
+    d.className = 'dust';
+    const size = Math.random() * 80 + 20;
+    d.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;animation-duration:${Math.random()*15+8}s;animation-delay:${Math.random()*10}s;opacity:${Math.random()*0.4+0.1}`;
+    intro.appendChild(d);
+  }
+})();
+
+// ===== SCREEN 2: CLAY SELECTION =====
+function selectClay(el, base, light) {
+  document.querySelectorAll('.clay-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedClay = { name: el.dataset.clay+'토', baseColor: base, lightColor: light };
+  document.getElementById('clay-next').classList.add('visible');
+}
+
+function goToWheel() {
+  goTo('screen-wheel');
+  initWheel();
+}
+
+// ===== SCREEN 3: WHEEL =====
+function initWheel() {
+  pCanvas = document.getElementById('pottery-canvas');
+  pCtx = pCanvas.getContext('2d');
+  initPotteryProfile();
+  startWheelSpin();
+  setupWheelEvents();
+}
+
+function initPotteryProfile() {
+  // Default cylinder-ish profile: [{x: offset from center, y: height from bottom}]
+  potteryProfile = [];
+  const h = 260, cx = 170;
+  for (let i = 0; i <= 20; i++) {
+    const t = i / 20;
+    const y = 290 - t * h;
+    const x = 28 + 4 * Math.sin(t * Math.PI); // slight bulge
+    potteryProfile.push({ x, y });
+  }
+  drawPottery();
+}
+
+function resetPottery() {
+  initPotteryProfile();
+}
+
+function setTool(t) {
+  currentTool = t;
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tool-' + t)?.classList.add('active');
+}
+
+function startWheelSpin() {
+  const base = document.getElementById('wheel-base');
+  let lastTime = 0;
+
+  function animate(ts) {
+    const dt = ts - lastTime;
+    lastTime = ts;
+    wheelSpeed += (2.5 - wheelSpeed) * 0.03;
+    wheelRotation += wheelSpeed * dt * 0.08;
+    base.style.transform = `rotate(${wheelRotation}deg)`;
+    wheelAnimId = requestAnimationFrame(animate);
+  }
+  wheelAnimId = requestAnimationFrame(animate);
+}
+
+function setupWheelEvents() {
+  pCanvas.addEventListener('mousedown', e => { isDrawingOnWheel = true; handleWheelDraw(e); });
+  pCanvas.addEventListener('mousemove', e => { if (isDrawingOnWheel) handleWheelDraw(e); });
+  pCanvas.addEventListener('mouseup', () => { isDrawingOnWheel = false; });
+  pCanvas.addEventListener('mouseleave', () => { isDrawingOnWheel = false; });
+
+  // Touch
+  pCanvas.addEventListener('touchstart', e => { e.preventDefault(); isDrawingOnWheel = true; handleWheelDrawTouch(e); }, { passive: false });
+  pCanvas.addEventListener('touchmove', e => { e.preventDefault(); if (isDrawingOnWheel) handleWheelDrawTouch(e); }, { passive: false });
+  pCanvas.addEventListener('touchend', () => { isDrawingOnWheel = false; });
+}
+
+function handleWheelDrawTouch(e) {
+  const touch = e.touches[0];
+  const rect = pCanvas.getBoundingClientRect();
+  handleWheelDrawAt(touch.clientX - rect.left, touch.clientY - rect.top);
+}
+
+function handleWheelDraw(e) {
+  const rect = pCanvas.getBoundingClientRect();
+  handleWheelDrawAt(e.clientX - rect.left, e.clientY - rect.top);
+}
+
+function handleWheelDrawAt(mx, my) {
+  const cx = 170; // canvas center x
+  const fingerX = mx - cx; // distance from center
+  const fingerY = my;
+
+  if (fingerX < 0) return; // only affect right side
+
+  // Find closest profile point by Y
+  const strength = Math.max(0, 1 - Math.abs(fingerX - 30) / 80);
+
+  potteryProfile.forEach((pt, i) => {
+    const dy = Math.abs(pt.y - fingerY);
+    const influence = Math.exp(-dy * dy / 400) * 0.8;
+    if (influence < 0.01) return;
+
+    if (currentTool === 'shape') {
+      const target = Math.max(8, Math.min(100, fingerX));
+      pt.x += (target - pt.x) * influence * 0.25;
+    } else if (currentTool === 'smooth') {
+      if (i > 0 && i < potteryProfile.length - 1) {
+        const avg = (potteryProfile[i-1].x + potteryProfile[i+1].x) / 2;
+        pt.x += (avg - pt.x) * influence * 0.3;
+      }
+    } else if (currentTool === 'cut') {
+      const dist = fingerX - pt.x;
+      if (dist > 0) pt.x -= influence * 2;
+      pt.x = Math.max(8, pt.x);
+    }
+  });
+
+  drawPottery();
+}
+
+function drawPottery() {
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+  const cx = 170;
+
+  if (potteryProfile.length < 2) return;
+
+  // Build right path
+  const rightPts = potteryProfile.map(pt => ({ x: cx + pt.x, y: pt.y }));
+  const leftPts = potteryProfile.map(pt => ({ x: cx - pt.x, y: pt.y })).reverse();
+
+  // Draw 3D pottery using gradient + ellipse rims
+  pCtx.save();
+
+  // Main body gradient
+  const grad = pCtx.createLinearGradient(cx - 110, 0, cx + 110, 0);
+  grad.addColorStop(0, shadeColor(selectedClay.baseColor, -20));
+  grad.addColorStop(0.25, selectedClay.lightColor);
+  grad.addColorStop(0.55, selectedClay.baseColor);
+  grad.addColorStop(0.8, shadeColor(selectedClay.baseColor, -30));
+  grad.addColorStop(1, shadeColor(selectedClay.baseColor, -40));
+
+  pCtx.beginPath();
+  pCtx.moveTo(cx, potteryProfile[potteryProfile.length-1].y);
+  rightPts.forEach(p => pCtx.lineTo(p.x, p.y));
+  leftPts.forEach(p => pCtx.lineTo(p.x, p.y));
+  pCtx.closePath();
+  pCtx.fillStyle = grad;
+  pCtx.fill();
+
+  // Rim ellipse at top
+  const topPt = potteryProfile[potteryProfile.length - 1];
+  drawRimEllipse(pCtx, cx, topPt.y, topPt.x);
+
+  // Bottom ellipse
+  const botPt = potteryProfile[0];
+  drawRimEllipse(pCtx, cx, botPt.y, botPt.x * 0.9);
+
+  // Inner shadow
+  const innerGrad = pCtx.createRadialGradient(cx - 10, topPt.y - 5, 2, cx, topPt.y, topPt.x);
+  innerGrad.addColorStop(0, 'rgba(0,0,0,0.3)');
+  innerGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  pCtx.beginPath();
+  pCtx.ellipse(cx, topPt.y, topPt.x, topPt.x * 0.28, 0, 0, Math.PI * 2);
+  pCtx.fillStyle = innerGrad;
+  pCtx.fill();
+
+  // Highlight stripe
+  pCtx.beginPath();
+  const hlX = cx - 12;
+  pCtx.moveTo(hlX, potteryProfile[potteryProfile.length-1].y - 4);
+  potteryProfile.slice().reverse().forEach(pt => {
+    pCtx.lineTo(cx - pt.x + 8, pt.y);
+  });
+  pCtx.strokeStyle = 'rgba(255,255,255,0.18)';
+  pCtx.lineWidth = 10;
+  pCtx.stroke();
+
+  pCtx.restore();
+}
+
+function drawRimEllipse(ctx, cx, cy, rx) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, rx * 0.28, 0, 0, Math.PI * 2);
+  const g = ctx.createRadialGradient(cx - rx*0.3, cy, 0, cx, cy, rx);
+  g.addColorStop(0, shadeColor(selectedClay.lightColor, 10));
+  g.addColorStop(1, shadeColor(selectedClay.baseColor, -15));
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.strokeStyle = shadeColor(selectedClay.baseColor, -25);
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function shadeColor(hex, pct) {
+  const num = parseInt(hex.replace('#',''), 16);
+  const r = Math.min(255, Math.max(0, (num >> 16) + pct));
+  const g = Math.min(255, Math.max(0, ((num >> 8) & 0xff) + pct));
+  const b = Math.min(255, Math.max(0, (num & 0xff) + pct));
+  return `rgb(${r},${g},${b})`;
+}
+
+// ===== SCREEN 4: DESIGN =====
+const glazeColors = [
+  '#2c5f8a','#3a7abd','#7ab8e0', // blues
+  '#2a7a4a','#4aaa6a','#8ad4a0', // greens
+  '#8a2a2a','#cc4444','#e88888', // reds
+  '#8a5a10','#c4855a','#e4b07a', // oranges/brown
+  '#5a2a8a','#8a4acc','#c49ae0', // purples
+  '#1a1a1a','#666666','#aaaaaa', // blacks/grays
+  '#f5f0ea','#e8ddd0','#d4c8b8', // whites/creams
+  '#c9a84c','#f0c844','#fff4aa', // golds/yellows
+];
+
+let designHistory = [];
+let isDesignDrawing = false;
+let lastDesignX = 0, lastDesignY = 0;
+
+function initDesign() {
+  dCanvas = document.getElementById('design-canvas');
+  dCtx = dCanvas.getContext('2d');
+
+  // Draw pottery shape on design canvas
+  drawDesignBase();
+
+  // Color palette
+  const palette = document.getElementById('color-palette');
+  palette.innerHTML = '';
+  glazeColors.forEach(c => {
+    const dot = document.createElement('div');
+    dot.className = 'color-dot';
+    dot.style.background = c;
+    dot.style.border = c === '#f5f0ea' ? '1.5px solid #ccc' : '';
+    if (c === designColor) dot.classList.add('selected');
+    dot.onclick = () => {
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+      dot.classList.add('selected');
+      designColor = c;
+    };
+    palette.appendChild(dot);
+  });
+
+  // Draw events
+  dCanvas.addEventListener('mousedown', e => {
+    isDesignDrawing = true;
+    const r = dCanvas.getBoundingClientRect();
+    lastDesignX = e.clientX - r.left;
+    lastDesignY = e.clientY - r.top;
+    designDraw(lastDesignX, lastDesignY);
+  });
+  dCanvas.addEventListener('mousemove', e => {
+    if (!isDesignDrawing) return;
+    const r = dCanvas.getBoundingClientRect();
+    const nx = e.clientX - r.left, ny = e.clientY - r.top;
+    designDrawLine(lastDesignX, lastDesignY, nx, ny);
+    lastDesignX = nx; lastDesignY = ny;
+  });
+  dCanvas.addEventListener('mouseup', () => { isDesignDrawing = false; });
+  dCanvas.addEventListener('mouseleave', () => { isDesignDrawing = false; });
+
+  dCanvas.addEventListener('touchstart', e => {
+    e.preventDefault();
+    isDesignDrawing = true;
+    const r = dCanvas.getBoundingClientRect();
+    const t = e.touches[0];
+    lastDesignX = t.clientX - r.left;
+    lastDesignY = t.clientY - r.top;
+    designDraw(lastDesignX, lastDesignY);
+  }, { passive: false });
+  dCanvas.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (!isDesignDrawing) return;
+    const r = dCanvas.getBoundingClientRect();
+    const t = e.touches[0];
+    const nx = t.clientX - r.left, ny = t.clientY - r.top;
+    designDrawLine(lastDesignX, lastDesignY, nx, ny);
+    lastDesignX = nx; lastDesignY = ny;
+  }, { passive: false });
+  dCanvas.addEventListener('touchend', () => { isDesignDrawing = false; });
+}
+
+function drawDesignBase() {
+  dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
+  // Redraw pottery shape from profile
+  const cx = 210;
+  const scaleX = (dCanvas.width - 60) / 340;
+  const scaleY = (dCanvas.height - 20) / 320;
+
+  const mappedRight = potteryProfile.map(pt => ({
+    x: cx + pt.x * scaleX,
+    y: 10 + pt.y * scaleY
+  }));
+  const mappedLeft = potteryProfile.map(pt => ({
+    x: cx - pt.x * scaleX,
+    y: 10 + pt.y * scaleY
+  })).reverse();
+
+  const grad = dCtx.createLinearGradient(cx - 110, 0, cx + 110, 0);
+  grad.addColorStop(0, shadeColor(selectedClay.baseColor, -20));
+  grad.addColorStop(0.3, selectedClay.lightColor);
+  grad.addColorStop(0.6, selectedClay.baseColor);
+  grad.addColorStop(1, shadeColor(selectedClay.baseColor, -35));
+
+  dCtx.save();
+  dCtx.beginPath();
+  dCtx.moveTo(cx, mappedRight[mappedRight.length-1].y);
+  mappedRight.forEach(p => dCtx.lineTo(p.x, p.y));
+  mappedLeft.forEach(p => dCtx.lineTo(p.x, p.y));
+  dCtx.closePath();
+  dCtx.fillStyle = grad;
+  dCtx.fill();
+
+  // Clip future drawing to this shape
+  dCtx.restore();
+}
+
+function designDraw(x, y) {
+  designDrawLine(x, y, x, y);
+}
+
+function designDrawLine(x1, y1, x2, y2) {
+  // Check if on pottery shape
+  dCtx.save();
+  buildPotteryClipPath(dCtx);
+  dCtx.clip();
+
+  dCtx.beginPath();
+  dCtx.moveTo(x1, y1);
+  dCtx.lineTo(x2, y2);
+  dCtx.strokeStyle = designColor;
+  dCtx.lineWidth = brushSize;
+  dCtx.lineCap = 'round';
+  dCtx.lineJoin = 'round';
+  dCtx.globalAlpha = 0.85;
+  dCtx.stroke();
+  dCtx.restore();
+}
+
+function buildPotteryClipPath(ctx) {
+  const cx = 210;
+  const scaleX = (dCanvas.width - 60) / 340;
+  const scaleY = (dCanvas.height - 20) / 320;
+
+  const mappedRight = potteryProfile.map(pt => ({
+    x: cx + pt.x * scaleX,
+    y: 10 + pt.y * scaleY
+  }));
+  const mappedLeft = potteryProfile.map(pt => ({
+    x: cx - pt.x * scaleX,
+    y: 10 + pt.y * scaleY
+  })).reverse();
+
+  ctx.beginPath();
+  ctx.moveTo(cx, mappedRight[mappedRight.length-1].y);
+  mappedRight.forEach(p => ctx.lineTo(p.x, p.y));
+  mappedLeft.forEach(p => ctx.lineTo(p.x, p.y));
+  ctx.closePath();
+}
+
+function setBrush(size, el) {
+  brushSize = size;
+  document.querySelectorAll('.brush-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function stampPattern(type) {
+  const cx = 210;
+  const scaleX = (dCanvas.width - 60) / 340;
+
+  const minX = cx - 80 * scaleX, maxX = cx + 80 * scaleX;
+  const minY = 60, maxY = dCanvas.height - 60;
+  const x = minX + Math.random() * (maxX - minX);
+  const y = minY + Math.random() * (maxY - minY);
+  const s = brushSize * 3 + 8;
+
+  dCtx.save();
+  buildPotteryClipPath(dCtx);
+  dCtx.clip();
+  dCtx.globalAlpha = 0.85;
+
+  dCtx.strokeStyle = designColor;
+  dCtx.fillStyle = designColor;
+  dCtx.lineWidth = 2;
+
+  if (type === 'flower') {
+    for (let i = 0; i < 6; i++) {
+      const angle = (i / 6) * Math.PI * 2;
+      const px = x + Math.cos(angle) * s * 0.5;
+      const py = y + Math.sin(angle) * s * 0.5;
+      dCtx.beginPath();
+      dCtx.arc(px, py, s * 0.25, 0, Math.PI * 2);
+      dCtx.fill();
+    }
+    dCtx.beginPath();
+    dCtx.arc(x, y, s * 0.2, 0, Math.PI * 2);
+    dCtx.fillStyle = shadeColor(designColor, 30);
+    dCtx.fill();
+  } else if (type === 'leaf') {
+    dCtx.beginPath();
+    dCtx.ellipse(x, y, s * 0.35, s * 0.6, -Math.PI/4, 0, Math.PI * 2);
+    dCtx.fill();
+    dCtx.beginPath();
+    dCtx.moveTo(x - s*0.3, y + s*0.5);
+    dCtx.quadraticCurveTo(x, y, x + s*0.3, y - s*0.5);
+    dCtx.strokeStyle = shadeColor(designColor, 30);
+    dCtx.stroke();
+  } else if (type === 'wave') {
+    dCtx.beginPath();
+    for (let i = -s; i <= s; i += 2) {
+      const wy = y + Math.sin((i / s) * Math.PI * 2) * s * 0.3;
+      i === -s ? dCtx.moveTo(x + i, wy) : dCtx.lineTo(x + i, wy);
+    }
+    dCtx.lineWidth = brushSize;
+    dCtx.stroke();
+  } else if (type === 'circle') {
+    for (let r = s; r > 0; r -= s * 0.35) {
+      dCtx.beginPath();
+      dCtx.arc(x, y, r, 0, Math.PI * 2);
+      dCtx.stroke();
+    }
+  } else if (type === 'diamond') {
+    dCtx.beginPath();
+    dCtx.moveTo(x, y - s * 0.6);
+    dCtx.lineTo(x + s * 0.4, y);
+    dCtx.lineTo(x, y + s * 0.6);
+    dCtx.lineTo(x - s * 0.4, y);
+    dCtx.closePath();
+    dCtx.stroke();
+  } else if (type === 'cloud') {
+    const cs = s * 0.25;
+    [[0,0],[cs,cs*0.5],[-cs,cs*0.5],[cs*0.7,-cs*0.3],[-cs*0.7,-cs*0.3]].forEach(([ox,oy]) => {
+      dCtx.beginPath();
+      dCtx.arc(x+ox, y+oy, cs, 0, Math.PI*2);
+      dCtx.fill();
+    });
+  }
+
+  dCtx.restore();
+}
+
+function clearDesign() {
+  drawDesignBase();
+}
+
+function goToDesign() {
+  goTo('screen-design');
+  initDesign();
+}
+
+// ===== SCREEN 5: KILN =====
+function goToKiln() {
+  goTo('screen-kiln');
+  startKilnAnimation();
+}
+
+function startKilnAnimation() {
+  const canvas = document.getElementById('kiln-canvas');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+
+  const titleEl = document.getElementById('kiln-title');
+  const tempEl = document.getElementById('kiln-temp');
+  const progressEl = document.getElementById('kiln-progress');
+  const finishBtn = document.getElementById('kiln-finish-btn');
+
+  // fade in text
+  setTimeout(() => {
+    document.querySelector('.kiln-title').style.opacity = '1';
+    document.querySelector('.kiln-temp').style.opacity = '1';
+    document.querySelector('.kiln-progress-bar').style.opacity = '1';
+  }, 200);
+
+  const maxTemp = 1280;
+  let temp = 0;
+  let progress = 0;
+  const particles = [];
+  const emberCount = 80;
+
+  for (let i = 0; i < emberCount; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: canvas.height + Math.random() * 200,
+      vx: (Math.random() - 0.5) * 2,
+      vy: -(Math.random() * 3 + 1),
+      life: Math.random(),
+      maxLife: Math.random() * 0.8 + 0.2,
+      size: Math.random() * 4 + 1,
+      type: Math.random() > 0.5 ? 'ember' : 'smoke'
+    });
+  }
+
+  const phases = [
+    { maxP: 0.3, label: '가마에 넣는 중...', color: '#ff4400' },
+    { maxP: 0.6, label: '온도 올리는 중...', color: '#ff7700' },
+    { maxP: 0.85, label: '소성 중... 1280°C', color: '#ffaa00' },
+    { maxP: 1.0, label: '서서히 식히는 중...', color: '#ffdd88' },
+  ];
+
+  function animate() {
+    ctx.fillStyle = `rgba(10, 6, 4, ${0.15 + progress * 0.05})`;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Heat glow at bottom
+    const heatIntensity = Math.min(progress * 2, 1);
+    const grad = ctx.createRadialGradient(canvas.width/2, canvas.height, 0, canvas.width/2, canvas.height, canvas.height * 0.8);
+    grad.addColorStop(0, `rgba(255, ${100 + progress * 80}, 0, ${0.3 * heatIntensity})`);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Particles
+    particles.forEach(p => {
+      p.x += p.vx + Math.sin(p.life * 10) * 0.5;
+      p.y += p.vy;
+      p.life += 0.008;
+      if (p.life > p.maxLife || p.y < -20) {
+        p.x = Math.random() * canvas.width;
+        p.y = canvas.height + 10;
+        p.life = 0;
+        p.maxLife = Math.random() * 0.8 + 0.2;
+        p.size = Math.random() * 4 + 1;
+      }
+      const alpha = Math.sin(p.life / p.maxLife * Math.PI) * heatIntensity;
+      if (p.type === 'ember') {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(255, ${150 + Math.random()*80}, 0, ${alpha})`;
+        ctx.fill();
+        // Glow
+        const eg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 3);
+        eg.addColorStop(0, `rgba(255, 200, 50, ${alpha * 0.4})`);
+        eg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = eg;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 3, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 6, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(80, 40, 20, ${alpha * 0.15})`;
+        ctx.fill();
+      }
+    });
+
+    // Progress & temp update
+    progress += 0.0012;
+    temp = Math.min(maxTemp, progress * maxTemp * 1.2);
+    progressEl.style.width = (Math.min(progress, 1) * 100) + '%';
+    tempEl.textContent = `온도: ${Math.round(temp)}°C`;
+
+    // Phase label
+    const phase = phases.find(ph => progress <= ph.maxP) || phases[phases.length-1];
+    titleEl.textContent = phase.label;
+    titleEl.style.color = phase.color;
+    titleEl.style.textShadow = `0 0 40px ${phase.color}88`;
+
+    if (progress < 1) {
+      kilnAnimId = requestAnimationFrame(animate);
+    } else {
+      tempEl.textContent = '소성 완료 · 실온 냉각 중';
+      finishBtn.style.display = 'block';
+    }
+  }
+
+  kilnAnimId = requestAnimationFrame(animate);
+}
+
+// ===== SCREEN 6: COMPLETE =====
+function goToComplete() {
+  if (kilnAnimId) { cancelAnimationFrame(kilnAnimId); kilnAnimId = null; }
+  goTo('screen-complete');
+  drawCompleteWork();
+}
+
+function drawCompleteWork() {
+  const canvas = document.getElementById('complete-canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Draw final pottery with fired glaze effect
+  const cx = canvas.width / 2;
+  const scaleX = (canvas.width - 60) / 340;
+  const scaleY = (canvas.height - 30) / 320;
+
+  const mappedRight = potteryProfile.map(pt => ({
+    x: cx + pt.x * scaleX,
+    y: 15 + pt.y * scaleY
+  }));
+  const mappedLeft = potteryProfile.map(pt => ({
+    x: cx - pt.x * scaleX,
+    y: 15 + pt.y * scaleY
+  })).reverse();
+
+  // Fired color is slightly darker/richer
+  const firedColor = shadeColor(selectedClay.baseColor, -10);
+
+  const grad = ctx.createLinearGradient(cx - 110, 0, cx + 110, 0);
+  grad.addColorStop(0, shadeColor(firedColor, -25));
+  grad.addColorStop(0.25, shadeColor(firedColor, 20));
+  grad.addColorStop(0.55, firedColor);
+  grad.addColorStop(0.85, shadeColor(firedColor, -30));
+  grad.addColorStop(1, shadeColor(firedColor, -45));
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(cx, mappedRight[mappedRight.length-1].y);
+  mappedRight.forEach(p => ctx.lineTo(p.x, p.y));
+  mappedLeft.forEach(p => ctx.lineTo(p.x, p.y));
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Glossy highlight
+  const glossGrad = ctx.createLinearGradient(cx - 60, 0, cx + 20, 0);
+  glossGrad.addColorStop(0, 'rgba(255,255,255,0)');
+  glossGrad.addColorStop(0.3, 'rgba(255,255,255,0.25)');
+  glossGrad.addColorStop(0.5, 'rgba(255,255,255,0.08)');
+  glossGrad.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = glossGrad;
+  ctx.fill();
+
+  // Draw design layer from design canvas
+  if (dCanvas) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx, mappedRight[mappedRight.length-1].y);
+    mappedRight.forEach(p => ctx.lineTo(p.x, p.y));
+    mappedLeft.forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    ctx.clip();
+    ctx.globalAlpha = 0.9;
+    ctx.drawImage(dCanvas, 0, 0, dCanvas.width, dCanvas.height, 0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }
+
+  // Rim
+  const topPt = mappedRight[mappedRight.length - 1];
+  const topRx = potteryProfile[potteryProfile.length-1].x * scaleX;
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(cx, topPt.y, topRx, topRx * 0.28, 0, 0, Math.PI * 2);
+  const rimG = ctx.createRadialGradient(cx - topRx*0.3, topPt.y, 0, cx, topPt.y, topRx);
+  rimG.addColorStop(0, shadeColor(firedColor, 25));
+  rimG.addColorStop(1, shadeColor(firedColor, -20));
+  ctx.fillStyle = rimG;
+  ctx.fill();
+  ctx.restore();
+
+  // Shadow under pottery
+  const botPt = mappedRight[0];
+  const shadowGrad = ctx.createRadialGradient(cx, botPt.y + 8, 4, cx, botPt.y + 8, 80);
+  shadowGrad.addColorStop(0, 'rgba(0,0,0,0.25)');
+  shadowGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = shadowGrad;
+  ctx.beginPath();
+  ctx.ellipse(cx, botPt.y + 10, 80, 16, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  ctx.restore();
+
+  // Animate in
+  setTimeout(() => {
+    document.querySelector('.complete-sub').style.opacity = '1';
+  }, 300);
+  setTimeout(() => {
+    canvas.style.opacity = '1';
+  }, 600);
+  setTimeout(() => {
+    document.querySelector('.complete-actions').style.opacity = '1';
+  }, 900);
+}
+
+function saveWork() {
+  const canvas = document.getElementById('complete-canvas');
+  const a = document.createElement('a');
+  a.download = '나의도자기.png';
+  a.href = canvas.toDataURL();
+  a.click();
+}
+
+function restartGame() {
+  selectedClay = { name: '백자토', baseColor: '#e8ddd0', lightColor: '#f5f0ea' };
+  currentTool = 'shape';
+  designColor = '#8b5e3c';
+  brushSize = 3;
+  wheelRotation = 0;
+  wheelSpeed = 0;
+  if (wheelAnimId) { cancelAnimationFrame(wheelAnimId); wheelAnimId = null; }
+  if (kilnAnimId) { cancelAnimationFrame(kilnAnimId); kilnAnimId = null; }
+  potteryProfile = [];
+  document.getElementById('clay-next').classList.remove('visible');
+  document.querySelectorAll('.clay-card').forEach(c => c.classList.remove('selected'));
+  goTo('screen-clay');
+}
+
+// ===== RESIZE =====
+window.addEventListener('resize', () => {
+  const kilnCanvas = document.getElementById('kiln-canvas');
+  if (kilnCanvas) {
+    kilnCanvas.width = window.innerWidth;
+    kilnCanvas.height = window.innerHeight;
+  }
+});
+</script>
+</body>
+</html>
